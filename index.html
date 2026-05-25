@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asistente WhatsApp Remisiones</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-6">
+
+  <div class="w-full max-w-2xl bg-white rounded-3xl shadow-xl p-8 border border-slate-200">
+
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-slate-800 mb-2">
+        Asistente WhatsApp
+      </h1>
+      <p class="text-slate-500">
+        Automatiza el envío inicial a pacientes.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-2">
+          Nombre del paciente
+        </label>
+        <input
+          type="text"
+          id="nombre"
+          placeholder="Ej: Juan Pérez"
+          class="w-full rounded-2xl border border-slate-300 px-4 py-3 outline-none focus:ring-2 focus:ring-slate-400"
+        />
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-2">
+          Número de WhatsApp
+        </label>
+        <input
+          type="text"
+          id="numero"
+          placeholder="3001234567"
+          class="w-full rounded-2xl border border-slate-300 px-4 py-3 outline-none focus:ring-2 focus:ring-slate-400"
+        />
+      </div>
+
+    </div>
+
+    <div class="mt-5">
+      <label class="block text-sm font-semibold text-slate-700 mb-2">
+        Tipo de caso
+      </label>
+
+      <select
+        id="caso"
+        class="w-full rounded-2xl border border-slate-300 px-4 py-3 outline-none focus:ring-2 focus:ring-slate-400"
+      >
+        <option value="autorizacion">Acta de autorización</option>
+        <option value="remision">Reenviar remisión</option>
+      </select>
+    </div>
+
+    <div class="mt-6">
+      <label class="block text-sm font-semibold text-slate-700 mb-2">
+        Mensaje inicial
+      </label>
+
+      <textarea
+        id="mensajeInicial"
+        rows="6"
+        class="w-full rounded-2xl border border-slate-300 px-4 py-3 outline-none focus:ring-2 focus:ring-slate-400"
+      >Hola, buen día.
+
+Nos comunicamos de parte del área de validación de entrega de medicamentos.
+
+¿Podrías regalarnos un momento por favor?</textarea>
+    </div>
+
+    <div class="mt-8 flex flex-col md:flex-row gap-4">
+
+      <button
+        onclick="abrirWhatsApp()"
+        class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-semibold py-4 rounded-2xl transition-all"
+      >
+        Abrir WhatsApp
+      </button>
+
+      <button
+        onclick="copiarSegundoMensaje()"
+        class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold py-4 rounded-2xl transition-all"
+      >
+        Copiar segundo mensaje
+      </button>
+
+    </div>
+
+    <div class="mt-8 bg-slate-50 border border-slate-200 rounded-2xl p-5">
+      <h2 class="font-bold text-slate-800 mb-3">
+        Segundo mensaje preparado
+      </h2>
+
+      <div
+        id="previewSegundoMensaje"
+        class="text-slate-700 whitespace-pre-line text-sm"
+      ></div>
+    </div>
+
+  </div>
+
+  <script>
+
+    function obtenerSegundoMensaje() {
+
+      const nombre = document.getElementById('nombre').value.trim();
+      const caso = document.getElementById('caso').value;
+
+      if (caso === 'autorizacion') {
+        return `Gracias ${nombre}.\n\nAl validar la remisión encontramos que la persona que firmó la entrega no coincide con los datos del paciente titular.\n\nPor favor diligenciar y firmar la carta de autorización adjunta para continuar con el proceso.`;
+      }
+
+      return `Gracias ${nombre}.\n\nAl revisar la remisión encontramos que algunos datos no son legibles o se encuentran incompletos.\n\nPor favor diligenciar nuevamente el formato adjunto con letra clara y todos los datos completos para continuar con el proceso.`;
+    }
+
+    function actualizarPreview() {
+      document.getElementById('previewSegundoMensaje').innerText = obtenerSegundoMensaje();
+    }
+
+    function abrirWhatsApp() {
+
+      const numero = document.getElementById('numero').value.trim();
+      const mensaje = document.getElementById('mensajeInicial').value.trim();
+
+      if (!numero) {
+        alert('Debes ingresar un número.');
+        return;
+      }
+
+      const numeroCompleto = `57${numero}`;
+
+      const url = `https://wa.me/${numeroCompleto}?text=${encodeURIComponent(mensaje)}`;
+
+      window.open(url, '_blank');
+    }
+
+    function copiarSegundoMensaje() {
+
+      const mensaje = obtenerSegundoMensaje();
+
+      navigator.clipboard.writeText(mensaje)
+        .then(() => {
+          alert('Segundo mensaje copiado.');
+        })
+        .catch(() => {
+          alert('No se pudo copiar el mensaje.');
+        });
+    }
+
+    document.getElementById('nombre').addEventListener('input', actualizarPreview);
+    document.getElementById('caso').addEventListener('change', actualizarPreview);
+
+    actualizarPreview();
+
+  </script>
+
+</body>
+</html>
